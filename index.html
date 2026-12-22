@@ -589,5 +589,71 @@ document.addEventListener('click', function(e){
   }
 });
 </script>
+
+<!-- ===== Atendente virtual María (Luz Editorial) ===== -->
+<style>
+#maria-btn{position:fixed;right:16px;bottom:16px;z-index:9998;background:#7c3aed;color:#fff;border:none;border-radius:999px;padding:13px 18px;font-size:16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;gap:8px;font-family:inherit}
+#maria-btn .dot{position:absolute;top:-4px;right:-4px;background:#e11d48;color:#fff;font-size:12px;font-weight:800;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#maria-box{position:fixed;right:12px;bottom:12px;z-index:9999;width:min(94vw,370px);height:min(74vh,540px);background:#fff;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.4);display:none;flex-direction:column;overflow:hidden;font-family:inherit}
+#maria-box.open{display:flex}
+#maria-head{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:13px 16px;display:flex;align-items:center;gap:10px}
+#maria-head .av{width:42px;height:42px;border-radius:50%;background:#f5d0fe;color:#7c3aed;font-weight:800;font-size:21px;display:flex;align-items:center;justify-content:center}
+#maria-head b{font-size:17px;display:block}
+#maria-head span{font-size:13px;opacity:.92}
+#maria-close{margin-left:auto;background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+#maria-msgs{flex:1;overflow-y:auto;padding:12px;background:#faf5ff;display:flex;flex-direction:column;gap:8px}
+.mmsg{max-width:85%;padding:10px 13px;border-radius:15px;font-size:15.5px;line-height:1.45;white-space:pre-wrap}
+.mmsg.bot{background:#fff;border:1px solid #e9d5ff;border-bottom-left-radius:4px;align-self:flex-start;color:#1f2937}
+.mmsg.me{background:#7c3aed;color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.mmsg a.mbuy{display:inline-block;margin-top:8px;background:#16a34a;color:#fff !important;font-weight:800;padding:11px 16px;border-radius:10px;text-decoration:none;font-size:16px}
+#maria-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:#fff;border-top:1px solid #f3e8ff}
+.mchip{background:#f3e8ff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;padding:7px 11px;font-size:14px;cursor:pointer;font-weight:600}
+#maria-form{display:flex;border-top:1px solid #eee}
+#maria-input{flex:1;border:none;padding:13px;font-size:16px;outline:none;font-family:inherit}
+#maria-send{background:#7c3aed;color:#fff;border:none;padding:0 18px;font-size:16px;font-weight:700;cursor:pointer}
+.mtyping{font-style:italic;color:#6b7280;font-size:14px;padding:4px 8px}
+</style>
+<button id="maria-btn" aria-label="Hablar con María">💬 ¿Tienes dudas? Habla conmigo<span class="dot">1</span></button>
+<div id="maria-box" role="dialog" aria-label="Chat con María">
+  <div id="maria-head"><div class="av">M</div><div><b>María 🌸</b><span>Asistente de Luz Editorial · En línea, te respondo al instante</span></div><button id="maria-close" aria-label="Cerrar">✕</button></div>
+  <div id="maria-msgs"></div>
+  <div id="maria-chips"></div>
+  <form id="maria-form"><input id="maria-input" type="text" placeholder="Escribe tu pregunta..." autocomplete="off"><button id="maria-send" type="submit">Enviar</button></form>
+</div>
+<script>
+(function(){
+var LIBRO="Oraciones de la Noche", DESC="30 oraciones, una para cada noche del mes, para dormir en paz y vencer la ansiedad, más 2 bonos imprimibles", CHECKOUT="https://pay.hotmart.com/A109063829I";
+var btn=document.getElementById('maria-btn'), box=document.getElementById('maria-box'), msgs=document.getElementById('maria-msgs'), chips=document.getElementById('maria-chips'), form=document.getElementById('maria-form'), input=document.getElementById('maria-input');
+var opened=false;
+function scroll(){msgs.scrollTop=msgs.scrollHeight}
+function addMsg(txt,who,buy){var d=document.createElement('div');d.className='mmsg '+who;d.textContent=txt;if(buy){var a=document.createElement('a');a.className='mbuy';a.href=CHECKOUT;a.textContent='💜 Quiero mi libro ahora';d.appendChild(document.createElement('br'));d.appendChild(a)}msgs.appendChild(d);scroll()}
+function typing(cb,txt,buy){var t=document.createElement('div');t.className='mtyping';t.textContent='María está escribiendo...';msgs.appendChild(t);scroll();setTimeout(function(){t.remove();addMsg(txt,'bot',buy);showChips()},900)}
+function bot(txt,buy){typing(null,txt,buy)}
+var CHIPSETS=[["¿Cuánto cuesta?","¿Cómo lo recibo?","¿Cómo puedo pagar?"],["¿Es seguro comprar?","No sé comprar en línea","¿Tiene garantía?"],["💜 Quiero comprarlo"]];
+var chipIdx=0;
+function showChips(){chips.innerHTML='';CHIPSETS[chipIdx%CHIPSETS.length].forEach(function(c){var b=document.createElement('button');b.type='button';b.className='mchip';b.textContent=c;b.onclick=function(){ask(c)};chips.appendChild(b)});chipIdx++}
+function answer(q){
+ q=q.toLowerCase();
+ if(/comprar|quiero|lo llevo|me lo llevo/.test(q)) return {t:"¡Qué alegría! 🌸 Puedes pedirlo aquí mismo, es rapidito: tocas el botón verde, escribes tu correo, eliges cómo pagar... ¡y listo! El libro te llega a tu correo. 💜",buy:1};
+ if(/precio|cuesta|cuesta|vale|caro|cuanto/.test(q)) return {t:"Hoy está en oferta: solo US$ 4,90 🌸 (al pagar, se convierte a tu moneda). Es pago único, sin mensualidades. Incluye "+DESC+".",buy:1};
+ if(/recib|llega|descarg|pdf|correo|email|env[ií]/.test(q)) return {t:"Es muy sencillo, mi reina 👑: apenas pagas, la plataforma Hotmart te envía un correo con el enlace para descargar tu libro en PDF. Lo lees en tu celular, tu tableta o lo puedes imprimir. Y queda tuyo para siempre. 💜"};
+ if(/pag|tarjeta|oxxo|efectivo|efecty|nequi|pse|mercado|paypal|cuotas/.test(q)) return {t:"Puedes pagar como te quede más fácil 🌸: con tarjeta, o en efectivo en tu país — OXXO en México, Efecty, Nequi o PSE en Colombia, Mercado Pago y más opciones al pagar. No necesitas tarjeta internacional. 💳"};
+ if(/segur|confianz|estafa|fraude|real|verdad/.test(q)) return {t:"Te entiendo, hay que cuidarse 🌸. La compra la procesa Hotmart, una de las plataformas de libros digitales más grandes del mundo: tu pago va protegido y tus datos van seguros. Nosotros somos Luz Editorial, y estamos para servirte. 💜"};
+ if(/garant|devol|reembolso|arrepent/.test(q)) return {t:"Sí, mi reina 🌸: tienes 7 días de garantía. Si el libro no es para ti, pides la devolución dentro de ese plazo y Hotmart te regresa tu dinero. Sin preguntas incómodas. 💜"};
+ if(/no s[eé]|no puedo|no entiendo|ayuda|dificil|dif[ií]cil/.test(q)) return {t:"No te preocupes, yo te acompaño paso a paso 🌸:\n1️⃣ Toca el botón verde de compra.\n2️⃣ Escribe tu correo (ahí te llega el libro).\n3️⃣ Elige cómo pagar.\n4️⃣ Confirma... ¡y listo! El libro llega a tu correo. 💜",buy:1};
+ if(/gratis|gratuito|regalo/.test(q)) return {t:"¡Sí! 🌸 Aquí abajito en esta misma página puedes descargar GRATIS nuestro librito de regalo dejando tu correo. Y si quieres el libro completo de 30 días, hoy está a solo US$ 4,90. 💜",buy:1};
+ if(/hola|buenas|buenos|bendici/.test(q)) return {t:"¡Hola, mi reina! 👑💜 Qué bendición tenerte aquí. Pregúntame lo que quieras: el precio, cómo pagarlo o cómo te llega el libro. Estoy para servirte. 🌸"};
+ if(/gracias|am[eé]n|amen/.test(q)) return {t:"¡Amén! 🙏💜 Gracias a ti por estar aquí. Que Dios te bendiga y te regale noches de mucha paz. Si necesitas algo más, aquí estoy. 🌸"};
+ if(/qué es|que es|contiene|incluye|trata|libro de/.test(q)) return {t:"Es \""+LIBRO+"\": "+DESC+". Está hecho con mucho cariño para acompañarte cada día con la Palabra de Dios. 💜",buy:1};
+ return {t:"Perdóname, mi reina, no entendí bien tu pregunta 🌸. Puedo ayudarte con el precio, cómo pagarlo, cómo te llega el libro o si es seguro comprar. También puedes escribirnos a hola@luzeditorial.com 💜"};
+}
+function ask(txt){addMsg(txt,'me');input.value='';var r=answer(txt);bot(r.t,r.buy)}
+form.addEventListener('submit',function(e){e.preventDefault();var v=input.value.trim();if(v)ask(v)});
+btn.addEventListener('click',function(){box.classList.add('open');btn.style.display='none';if(!opened){opened=true;setTimeout(function(){addMsg("¡Hola! Soy María 🌸, asistente de Luz Editorial. Estoy aquí para ayudarte con cualquier duda sobre \""+LIBRO+"\". ¿En qué te puedo servir, mi reina? 💜",'bot');showChips()},350)}});
+document.getElementById('maria-close').addEventListener('click',function(){box.classList.remove('open');btn.style.display='flex'});
+})();
+</script>
+<!-- ===== fin Atendente María ===== -->
+
 </body>
 </html>
